@@ -9,6 +9,8 @@ let tasks = {
 
 };
 
+const emptyTaskMessage = document.getElementById("empty-task-message");
+
 document.addEventListener("DOMContentLoaded", () => {
   if (localStorage.getItem("tasks")) {
     tasks = JSON.parse(localStorage.getItem("tasks"));
@@ -36,16 +38,29 @@ taskList.addEventListener("click", (event) => {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  console.log(input?.value);
-
   setTasks(event);
+});
+
+input.addEventListener("input", () => {
+  if (input.value.trim() !== "") {
+    emptyTaskMessage.textContent = "";
+    emptyTaskMessage.classList.add("d-none");
+    input.removeAttribute("aria-invalid");
+  }
 });
 
 const setTasks = (e) => {
   if (input.value.trim() === "") {
-    console.log("Está vacío...");
+    emptyTaskMessage.textContent = "Escribe una tarea antes de agregarla.";
+    emptyTaskMessage.classList.remove("d-none");
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
     return;
   }
+
+  emptyTaskMessage.textContent = "";
+  emptyTaskMessage.classList.add("d-none");
+  input.removeAttribute("aria-invalid");
 
   const task = {
     id: Date.now(),
